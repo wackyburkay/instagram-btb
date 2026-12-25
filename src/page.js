@@ -10,13 +10,13 @@
 
   const APP_ID = "936619743392459";
   const BLOCK_FRIENDLY_NAME = "usePolarisBlockManyMutation";
-  const DEFAULT_BLOCK_DOC_ID = "9575321849242740";
+  const DEFAULT_BLOCK_DOC_ID = "29556363407323540";
   const DOC_ID_KEY = "igbtb:blockDocId";
 
   // Request parameters Instagram attaches to every GraphQL call. We copy them
   // from the page's own traffic, which is fresher than anything scraped from HTML.
   const SNIFF_KEYS = [
-    "av", "__s", "__hsi", "__rev", "__spin_r", "__spin_b", "__spin_t",
+    "av", "__user", "__s", "__hsi", "__rev", "__spin_r", "__spin_b", "__spin_t",
     "__comet_req", "__ccg", "__crn", "dpr", "fb_dtsg", "jazoest", "lsd",
   ];
   const sniffed = {};
@@ -86,6 +86,7 @@
     return {
       fb_dtsg: find(/"DTSGInitialData",\[\],\{"token":"([^"]+)"/, /"dtsg":\{"token":"([^"]+)"/),
       lsd: find(/"LSD",\[\],\{"token":"([^"]+)"/),
+      av: find(/"NON_FACEBOOK_USER_ID":"([1-9]\d*)"/),
       __hsi: find(/"hsi":"(\d+)"/),
       __spin_r: find(/"__spin_r":(\d+)/),
       __spin_b: find(/"__spin_b":"([^"]+)"/),
@@ -94,10 +95,10 @@
     };
   }
 
-  function fromRequire(moduleName) {
+  function fromRequire(moduleName, field = "token") {
     try {
       const mod = typeof window.require === "function" && window.require(moduleName);
-      return (mod && mod.token) || null;
+      return (mod && mod[field]) || null;
     } catch {
       return null;
     }
@@ -124,7 +125,11 @@
     return {
       csrftoken: getCookie("csrftoken"),
       viewerId,
-      av: pick("av", viewerId),
+      // The account's 17841... ID, not the ds_user_id cookie.
+      av: pick("av", fromRequire("CurrentUserInitialData", "NON_FACEBOOK_USER_ID"), scraped.av, viewerId),
+      // The Facebook user ID, which is "0" on Instagram. Sending ds_user_id here
+      // gets "Log in to continue" (error 1357001) even with a valid session.
+      __user: pick("__user", "0"),
       fb_dtsg,
       lsd,
       jazoest: pick("jazoest", fb_dtsg && computeJazoest(fb_dtsg)),
@@ -279,7 +284,7 @@
     const body = new URLSearchParams({
       av: t.av,
       __d: "www",
-      __user: t.viewerId,
+      __user: t.__user,
       __a: "1",
       __req: "1",
       dpr: t.dpr,
@@ -321,10 +326,16 @@
 
     if (!res.ok) throw new Error("Instagram returned HTTP " + res.status + ".");
     if (!json) throw new Error("Unexpected response from Instagram (not JSON).");
+    // Requests rejected before reaching GraphQL come back as HTTP 200 with
+    // {"error":1357001,"errorSummary":"Log in to continue",...} and no data.
+    if (json.error) {
+      const reason = [json.errorSummary, json.errorDescription].filter(Boolean).join(": ") || "Unknown error";
+      throw new Error("Instagram rejected the request: " + reason + " (error " + json.error + ")");
+    }
     if (json.errors && json.errors.length) {
       throw new Error(json.errors.map((e) => e.message || e.summary || "Unknown error").join("; "));
     }
-    if (!json.data || !("xdt_block_many" in json.data)) {
+    if (!json.data || json.data.xdt_block_many == null) {
       throw new Error("Instagram did not confirm the block. The API may have changed (doc_id " + t.docId + ").");
     }
     return { targetId, docIdSource: t.docIdSource, response: json.data.xdt_block_many };

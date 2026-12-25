@@ -217,7 +217,7 @@ also works. Using external websites sends the username to those sites.
 | `safari/`, `scripts/build_safari.py` | Safari build only. `inject.js` loads `page.js` into the page, since Safari lacks `"world": "MAIN"`. `make_xcode_project.py` wraps the build in an Xcode project with matching bundle IDs. |
 
 Instagram changes the block mutation's `doc_id` from time to time. The extension ships with
-a known one (`9575321849242740`). Whenever you block anyone the normal way on instagram.com,
+a known one (`29556363407323540`). Whenever you block anyone the normal way on instagram.com,
 it saves the current `doc_id` and uses that from then on. The popup footer shows which one
 is in use.
 
@@ -324,7 +324,7 @@ curl --ssl-no-revoke "https://www.instagram.com/graphql/query/" \
 
 -b "sessionid=[PLACEHOLDER_SESSIONID]; csrftoken=[PLACEHOLDER_CSRFTOKEN]; datr=[PLACEHOLDER_DATR]; ds_user_id=[PLACEHOLDER_DS_USER_ID]" \
 
---data-raw "av=[PLACEHOLDER_AV]&__d=www&__user=[PLACEHOLDER_DS_USER_ID]&__a=1&__req=1&dpr=1&__ccg=EXCELLENT&__rev=1000000000&__s=[PLACEHOLDER_S]&__hsi=[PLACEHOLDER_HSI]&__comet_req=7&fb_dtsg=[PLACEHOLDER_FB_DTSG]&jazoest=[PLACEHOLDER_JAZOEST]&lsd=[PLACEHOLDER_LSD]&__spin_r=1000000000&__spin_b=trunk&__spin_t=[PLACEHOLDER_SPIN_T]&__crn=comet.igweb.PolarisProfilePostsTabRoute&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=usePolarisBlockManyMutation&variables={\"target_user_ids\":[\"[PLACEHOLDER_TARGET_USER_ID]\"]}&server_timestamps=true&doc_id=9575321849242740"
+--data-raw "av=[PLACEHOLDER_AV]&__d=www&__user=0&__a=1&__req=1&dpr=1&__ccg=EXCELLENT&__rev=1000000000&__s=[PLACEHOLDER_S]&__hsi=[PLACEHOLDER_HSI]&__comet_req=7&fb_dtsg=[PLACEHOLDER_FB_DTSG]&jazoest=[PLACEHOLDER_JAZOEST]&lsd=[PLACEHOLDER_LSD]&__spin_r=1000000000&__spin_b=trunk&__spin_t=[PLACEHOLDER_SPIN_T]&__crn=comet.igweb.PolarisProfilePostsTabRoute&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=usePolarisBlockManyMutation&variables={\"target_user_ids\":[\"[PLACEHOLDER_TARGET_USER_ID]\"]}&server_timestamps=true&doc_id=29556363407323540"
 ```
 
 9. Now the difficult part. Go back to your browser which still has the developer tools window open. Navigate to the **Application** tab. Then, on the left pane, under **Storage**, go to **Cookies** and select Instagram. It should look something like the image below.
